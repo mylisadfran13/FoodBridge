@@ -1,156 +1,72 @@
-import { useState } from 'react';
-import { Typography, Card, Tag, Space, Input, Button, Popover, Select, Form, Badge } from 'antd';
-import { FilterOutlined } from '@ant-design/icons';
+import { useState, useEffect } from 'react';
+import { Skeleton, Empty } from 'antd';
 import { listings } from '../mock/listings';
 import tablecloth from '../assets/tablecloth.jpg';
-import { Link } from 'react-router-dom';
+import ListingCard from '../entities/listing/ListingCard';
+import { SearchInput } from '../features/search-listings/SearchInput';
+import { FilterPopover } from '../features/filter-listings/FilterPopover';
 
-const { Text } = Typography;
-
-function CatalogPage() {
+export default function CatalogPage() {
   const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState<{ city?: string; category?: string; type?: string }>({});
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [city, setCity] = useState<string | undefined>();
-  const [type, setType] = useState<string | undefined>();
-  const [category, setCategory] = useState<string | undefined>();
 
-  const filterContent = (
-    <Form layout="vertical" style={{ width: 240 }}>
-      <Form.Item label="Город" style={{ marginBottom: 12 }}>
-        <Select
-          placeholder="Любой"
-          allowClear
-          value={city}
-          onChange={setCity}
-          options={[
-            { value: 'Москва', label: 'Москва' },
-            { value: 'Санкт-Петербург', label: 'Санкт-Петербург' },
-            { value: 'Пермь', label: 'Пермь' },
-            { value: 'Иваново', label: 'Иваново' },
-          ]}
-        />
-      </Form.Item>
-      <Form.Item label="Категория" style={{ marginBottom: 12 }}>
-        <Select
-          placeholder="Любая"
-          allowClear
-          value={category}
-          onChange={setCategory}
-          options={[
-            { value: 'Выпечка', label: 'Выпечка' },
-            { value: 'Готовая еда', label: 'Готовая еда' },
-            { value: 'Продукты', label: 'Продукты' },
-          ]}
-        />
-      </Form.Item>
-      <Form.Item label="Тип" style={{ marginBottom: 0 }}>
-        <Select
-          placeholder="Любой"
-          allowClear
-          value={type}
-          onChange={setType}
-          options={[
-            { value: 'free', label: 'Бесплатно' },
-            { value: 'discount', label: 'Со скидкой' },
-          ]}
-        />
-      </Form.Item>
-    </Form>
-  );
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setIsLoading(false);
+    }, 800);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const filteredListings = listings.filter((listing) => {
+    if (search && !listing.title.toLowerCase().includes(search.toLowerCase())) return false;
+    if (filters.city && listing.city !== filters.city) return false;
+    if (filters.type && listing.type !== filters.type) return false;
+    if (filters.category && listing.category !== filters.category) return false;
+    return true;
+  });
 
   return (
-    <div
-      style={{
-        flex: 1,
-        minHeight: 0,
-        backgroundImage: `url(${tablecloth})`,
-        backgroundSize: '100% 100%',
-        backgroundRepeat: 'no-repeat',
-        display: 'flex',
-        flexDirection: 'column',
-        padding: '110px 140px',
-        boxSizing: 'border-box',
-      }}
-    >
-      <div
-        style={{
-          flex: 1,
-          minHeight: 0,
-          overflowY: 'auto',
-          paddingRight: 12,
-        }}
-      >
+    <div style={{
+      flex: 1, minHeight: 0,
+      backgroundImage: `url(${tablecloth})`,
+      backgroundSize: '100% 100%',
+      backgroundRepeat: 'no-repeat',
+      display: 'flex', flexDirection: 'column',
+      padding: '110px 140px', boxSizing: 'border-box',
+    }}>
+      <div style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingRight: 12 }}>
+        
         <div style={{ display: 'flex', gap: 12, marginBottom: 16 }}>
-          <Input
-            placeholder="Поиск..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            allowClear
-            size="large"
-            style={{
-              background: '#fdfdfd',
-              border: '2px solid #b15855'
-            }}
-          />
-          <Popover
-            content={filterContent}
-            title="Фильтры"
-            trigger="click"
+          <SearchInput value={search} onChange={setSearch} />
+          <FilterPopover
+            city={filters.city}
+            category={filters.category}
+            type={filters.type}
+            onChange={(patch) => setFilters((prev) => ({ ...prev, ...patch }))}
             open={filtersOpen}
             onOpenChange={setFiltersOpen}
-            placement="bottomRight"
-          >
-            <Badge dot={Boolean(city || type || category)}>
-              <Button shape="circle" size="large" icon={<FilterOutlined />}
-              style={{
-              background: '#fddfdf',
-              border: '2px solid #b15855',
-            }}
-            />
-            </Badge>
-          </Popover>
+          />
         </div>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-          {listings.map((listing) => (
-            <Link key={listing.id} to={`/listings/${listing.id}`}>
-              <Card
-              key={listing.id}
-              title={listing.title}
-              extra={
-                listing.type === 'free' ? (
-                  <Tag color="green">Бесплатно</Tag>
-                ) : (
-                  <Tag color="orange">−{listing.discountPercent}%</Tag>
-                )
-              }
-              hoverable
-              style={{
-                background: '#f5f0da',
-                border: '2px solid #ED7470',
-                borderRadius: 12,
-              }}
-            >
-              <Space orientation="vertical" size={4} style={{ width: '100%' }}>
-                <Text type="secondary">{listing.category}</Text>
-                <Text strong>{listing.quantity}</Text>
-                <Text>
-                  {listing.city}, {listing.address}
-                </Text>
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  Годно до: {new Date(listing.expiresAt).toLocaleString('ru-RU')}
-                </Text>
-                <Text type="secondary" style={{ fontSize: 12 }}>
-                  {listing.organizationName}
-                </Text>
-              </Space>
-            </Card>
-            </Link>
-          ))}
-        </div>
+        
+        {isLoading ? (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            <Skeleton active paragraph={{ rows: 2 }} />
+            <Skeleton active paragraph={{ rows: 2 }} />
+            </div>
+            ) : filteredListings.length === 0 ? (
+            <Empty description="Ничего не найдено. Попробуйте изменить фильтры." />
+          ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+            {filteredListings.map((listing) => (
+              <ListingCard key={listing.id} listing={listing} />
+              ))}
+              </div>
+            )}
+      
       </div>
     </div>
   );
 }
-
-export default CatalogPage;

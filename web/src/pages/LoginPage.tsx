@@ -1,6 +1,6 @@
 import { Form, Input, Button, Typography, message } from 'antd';
 import { Link } from 'react-router-dom';
-import FormCard from '../components/FormCard';
+import FormCard from '../shared/ui/FormCard';
 
 const { Text } = Typography;
 

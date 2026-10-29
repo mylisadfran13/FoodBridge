@@ -1,7 +1,7 @@
 import { Layout as AntLayout } from 'antd';
 import { Outlet, NavLink, Link, useLocation } from 'react-router-dom';
-import accountIcon from '../assets/account_icon.png';
-import logoHead from '../assets/logoHead.png';
+import accountIcon from "../../assets/account_icon.png";
+import logoHead from "../../assets/logoHead.png";
 
 const { Header, Content, Footer } = AntLayout;
 
