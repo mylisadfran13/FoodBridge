@@ -1,17 +1,51 @@
-import { Layout as AntLayout } from 'antd';
-import { Outlet, NavLink, Link, useLocation } from 'react-router-dom';
-import accountIcon from "../../assets/account_icon.png";
-import logoHead from "../../assets/logoHead.png";
+import { Layout as AntLayout, Dropdown, Button } from 'antd';
+import type { MenuProps } from 'antd';
+import { Outlet, NavLink, Link, useLocation, useNavigate } from 'react-router-dom';
+import { LogoutOutlined, UserOutlined } from '@ant-design/icons';
+import accountIcon from '../../assets/account_icon.png';
+import logoHead from '../../assets/logoHead.png';
+import { useAuth } from '../../app/providers/AuthContext';
 
 const { Header, Content, Footer } = AntLayout;
 
-const navItems = [
-  { to: '/', label: 'Главная' },
-  { to: '/catalog', label: 'Каталог' },
-];
-
 function Layout() {
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, isAuthenticated, logout } = useAuth();
+
+  const navItems = [
+    { to: '/', label: 'Главная' },
+    { to: '/catalog', label: 'Каталог' },
+    ...(isAuthenticated && user?.role === 'organization'
+      ? [{ to: '/my-listings', label: 'Мои объявления' }]
+      : []),
+    ...(isAuthenticated
+      ? [{ to: '/my-requests', label: 'Заявки' }]
+      : []),
+    ];
+
+  const menuItems: MenuProps['items'] = [
+    {
+      key: 'profile',
+      icon: <UserOutlined />,
+      label: user ? `${user.name} (${user.role === 'organization' ? 'Заведение' : 'Получатель'})` : '',
+      disabled: true,
+    },
+    { type: 'divider' },
+    {
+      key: 'logout',
+      icon: <LogoutOutlined />,
+      label: 'Выйти',
+      danger: true,
+    },
+  ];
+
+  const onMenuClick: MenuProps['onClick'] = async ({ key }) => {
+    if (key === 'logout') {
+      await logout();
+      navigate('/', { replace: true });
+    }
+  };
 
   return (
     <AntLayout style={{ minHeight: '100vh' }}>
@@ -25,15 +59,11 @@ function Layout() {
       >
         <div style={{ flex: 1 }}>
           <Link to="/" style={{ display: 'flex', alignItems: 'center' }}>
-          <img
-          src={logoHead}
-          alt="FoodBridge"
-          style={{
-            height: 60,
-            width: 'auto',
-            display: 'block',
-          }}
-          />
+            <img
+              src={logoHead}
+              alt="FoodBridge"
+              style={{ height: 60, width: 'auto', display: 'block' }}
+            />
           </Link>
         </div>
 
@@ -66,13 +96,42 @@ function Layout() {
         </nav>
 
         <div style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
-          <Link to="/login">
-            <img
-              src={accountIcon}
-              alt="Аккаунт"
-              style={{ width: 36, height: 36, cursor: 'pointer', display: 'block' }}
-            />
-          </Link>
+          {isAuthenticated && user ? (
+            <Dropdown
+              menu={{ items: menuItems, onClick: onMenuClick }}
+              placement="bottomRight"
+              trigger={['click']}
+            >
+              <Button
+                type="text"
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 8,
+                  color: '#fff',
+                  height: 'auto',
+                  padding: '4px 8px',
+                }}
+              >
+                <img
+                  src={accountIcon}
+                  alt="Аккаунт"
+                  style={{ width: 32, height: 32, display: 'block' }}
+                />
+                <span style={{ fontFamily: 'monospace', fontWeight: 500 }}>
+                  {user.name}
+                </span>
+              </Button>
+            </Dropdown>
+          ) : (
+            <Link to="/login">
+              <img
+                src={accountIcon}
+                alt="Аккаунт"
+                style={{ width: 36, height: 36, cursor: 'pointer', display: 'block' }}
+              />
+            </Link>
+          )}
         </div>
       </Header>
 
@@ -88,11 +147,8 @@ function Layout() {
         <Outlet />
       </Content>
 
-      <Footer style={{ 
-        textAlign: 'center',
-        background: '#ED7470',
-       }}>
-        Сервис фудшеринга
+      <Footer style={{ textAlign: 'center', color: '#FAD95E', background: '#ED7470', fontWeight: 'bold' }}>
+        Сервис фудшеринга - спасем продукты вместе ♡
       </Footer>
     </AntLayout>
   );

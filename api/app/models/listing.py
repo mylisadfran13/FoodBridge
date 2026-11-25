@@ -47,3 +47,7 @@ class Listing(Base, TimestampMixin):
         back_populates="listing",
         cascade="all, delete-orphan",
     )
+
+    @property
+    def organization_name(self) -> str:
+        return self.organization.name

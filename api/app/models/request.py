@@ -37,3 +37,15 @@ class Request(Base, TimestampMixin):
         index=True,
     )
     recipient: Mapped["User"] = relationship(back_populates="requests")
+
+    @property
+    def listing_title(self) -> str:
+        return self.listing.title
+
+    @property
+    def recipient_name(self) -> str:
+        return self.recipient.name
+
+    @property
+    def listing_organization_id(self) -> int:
+        return self.listing.organization_id

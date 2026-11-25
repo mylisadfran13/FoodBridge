@@ -3,6 +3,7 @@ from sqlalchemy import select
 
 from app.models.user import User
 from app.schemas.user import UserCreate, UserUpdate
+from app.security.password import hash_password
 
 
 def get_user(db: Session, user_id: int) -> User | None:
@@ -20,7 +21,13 @@ def get_users(db: Session, skip: int = 0, limit: int = 100) -> list[User]:
 
 
 def create_user(db: Session, data: UserCreate) -> User:
-    user = User(**data.model_dump())
+    user = User(
+        email=data.email,
+        name=data.name,
+        role=data.role,
+        city=data.city,
+        password_hash=hash_password(data.password),
+    )
     db.add(user)
     db.commit()
     db.refresh(user)

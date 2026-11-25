@@ -1,6 +1,8 @@
+import { useState } from 'react';
 import { Form, Input, Button, Typography, message } from 'antd';
-import { Link } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import FormCard from '../shared/ui/FormCard';
+import { useAuth } from '../app/providers/AuthContext';
 
 const { Text } = Typography;
 
@@ -9,13 +11,35 @@ interface LoginForm {
   password: string;
 }
 
+interface LocationState {
+  from?: { pathname?: string };
+}
+
 function LoginPage() {
   const [form] = Form.useForm<LoginForm>();
+  const { login, isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [submitting, setSubmitting] = useState(false);
 
-  const onFinish = (values: LoginForm) => {
-    console.log('Логин:', values);
-    message.info('Вход появится в следующих лабораторных');
+  const onFinish = async (values: LoginForm) => {
+    setSubmitting(true);
+    try {
+      await login(values.email, values.password);
+      const from = (location.state as LocationState | null)?.from?.pathname;
+      navigate(from ?? '/', { replace: true });
+    } catch (e: unknown) {
+      const detail =
+        (e as { response?: { data?: { detail?: string } } })?.response?.data?.detail ??
+        'Не удалось войти. Попробуйте ещё раз.';
+      message.error(detail);
+      setSubmitting(false); 
+    }
   };
+
+  if (isAuthenticated && !submitting) {
+    return <Navigate to="/" replace />;
+  }
 
   return (
     <FormCard title="Вход">
@@ -33,18 +57,19 @@ function LoginPage() {
             { type: 'email', message: 'Некорректный email' },
           ]}
         >
-          <Input placeholder="you@example.com" size="large" />
+          <Input placeholder="you@example.com" size="large" autoComplete="email" />
         </Form.Item>
 
         <Form.Item
           label="Пароль"
           name="password"
-          rules={[
-            { required: true, message: 'Введите пароль' },
-            { min: 6, message: 'Минимум 6 символов' },
-          ]}
+          rules={[{ required: true, message: 'Введите пароль' }]}
         >
-          <Input.Password placeholder="••••••" size="large" />
+          <Input.Password
+            placeholder="••••••"
+            size="large"
+            autoComplete="current-password"
+          />
         </Form.Item>
 
         <Form.Item style={{ marginBottom: 12 }}>
@@ -53,6 +78,7 @@ function LoginPage() {
             htmlType="submit"
             size="large"
             block
+            loading={submitting}
           >
             Войти
           </Button>

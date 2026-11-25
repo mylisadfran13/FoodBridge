@@ -14,7 +14,7 @@ export function SearchInput({ value, onChange }: Props) {
       allowClear
       size="large"
       style={{
-        background: '#fdfdfd',
+        background: '#fffef3',
         border: '2px solid #b15855',
       }}
     />

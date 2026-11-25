@@ -1,7 +1,8 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import users, listings, requests
+from app.db_init import init_db
+from app.routers import auth, users, listings, requests
 
 app = FastAPI(
     title="FoodBridge API",
@@ -17,9 +18,12 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(listings.router)
 app.include_router(requests.router)
+
+init_db()
 
 
 @app.get("/health", tags=["health"])

@@ -10,7 +10,6 @@ class RequestBase(BaseModel):
 
 class RequestCreate(RequestBase):
     listing_id: int
-    recipient_id: int
 
 
 class RequestUpdate(BaseModel):
@@ -24,5 +23,8 @@ class RequestRead(RequestBase):
     status: RequestStatus
     created_at: datetime
     updated_at: datetime
+    listing_title: str
+    listing_organization_id: int
+    recipient_name: str
 
     model_config = ConfigDict(from_attributes=True)

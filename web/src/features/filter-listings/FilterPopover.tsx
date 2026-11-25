@@ -1,43 +1,54 @@
 import { Button, Popover, Select, Form, Badge } from 'antd';
 import { FilterOutlined } from '@ant-design/icons';
+import type { ListingType } from '../../entities/listing/types';
 
 interface Props {
   city?: string;
   category?: string;
-  type?: string;
-  onChange: (patch: { city?: string; category?: string; type?: string }) => void;
+  type?: ListingType;
+  cityOptions: string[];
+  categoryOptions: string[];
+  onChange: (patch: {
+    city?: string;
+    category?: string;
+    type?: ListingType;
+  }) => void;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
 
-export function FilterPopover({ city, category, type, onChange, open, onOpenChange }: Props) {
+export function FilterPopover({
+  city,
+  category,
+  type,
+  cityOptions,
+  categoryOptions,
+  onChange,
+  open,
+  onOpenChange,
+}: Props) {
   const content = (
     <Form layout="vertical" style={{ width: 240 }}>
       <Form.Item label="Город" style={{ marginBottom: 12 }}>
         <Select
           placeholder="Любой"
           allowClear
+          showSearch
           value={city}
           onChange={(val) => onChange({ city: val })}
-          options={[
-            { value: 'Москва', label: 'Москва' },
-            { value: 'Санкт-Петербург', label: 'Санкт-Петербург' },
-            { value: 'Пермь', label: 'Пермь' },
-            { value: 'Иваново', label: 'Иваново' },
-          ]}
+          options={cityOptions.map((c) => ({ value: c, label: c }))}
+          notFoundContent="Нет доступных городов"
         />
       </Form.Item>
       <Form.Item label="Категория" style={{ marginBottom: 12 }}>
         <Select
           placeholder="Любая"
           allowClear
+          showSearch
           value={category}
           onChange={(val) => onChange({ category: val })}
-          options={[
-            { value: 'Выпечка', label: 'Выпечка' },
-            { value: 'Готовая еда', label: 'Готовая еда' },
-            { value: 'Продукты', label: 'Продукты' },
-          ]}
+          options={categoryOptions.map((c) => ({ value: c, label: c }))}
+          notFoundContent="Нет доступных категорий"
         />
       </Form.Item>
       <Form.Item label="Тип" style={{ marginBottom: 0 }}>
@@ -45,7 +56,7 @@ export function FilterPopover({ city, category, type, onChange, open, onOpenChan
           placeholder="Любой"
           allowClear
           value={type}
-          onChange={(val) => onChange({ type: val })}
+          onChange={(val) => onChange({ type: val as ListingType | undefined })}
           options={[
             { value: 'free', label: 'Бесплатно' },
             { value: 'discount', label: 'Со скидкой' },
@@ -69,7 +80,7 @@ export function FilterPopover({ city, category, type, onChange, open, onOpenChan
           shape="circle"
           size="large"
           icon={<FilterOutlined />}
-          style={{ background: '#fddfdf', border: '2px solid #b15855' }}
+          style={{ background: '#fffbcf', border: '2px solid #b15855' }}
         />
       </Badge>
     </Popover>

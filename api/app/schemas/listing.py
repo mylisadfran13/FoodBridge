@@ -17,7 +17,7 @@ class ListingBase(BaseModel):
 
 
 class ListingCreate(ListingBase):
-    organization_id: int
+    pass
 
 
 class ListingUpdate(BaseModel):
@@ -37,7 +37,12 @@ class ListingRead(ListingBase):
     id: int
     status: ListingStatus
     organization_id: int
+    organization_name: str
     created_at: datetime
     updated_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+class FilterOptions(BaseModel):
+    cities: list[str]
+    categories: list[str]
