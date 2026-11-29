@@ -118,7 +118,17 @@ export default function MyListingsPage() {
               }
             />
           ) : listings.length === 0 ? (
-            <Empty description="У вас пока нет объявлений" />
+            <div
+            style={{
+              background: 'rgba(255, 255, 255, 0.85)',
+              padding: 40,
+              borderRadius: 12,
+              textAlign: 'center',
+              boxShadow: '0 4px 12px rgba(0,0,0,0.05)',
+            }}
+            >
+              <Empty description="У вас пока нет объявлений" />
+            </div>
           ) : (
             <Space orientation="vertical" size={16} style={{ width: '100%' }}>
               {listings.map((l) => (
