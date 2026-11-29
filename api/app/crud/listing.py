@@ -21,7 +21,7 @@ def get_listings(
     city: str | None = None,
     category: str | None = None,
     listing_type: str | None = None,
-    organization_id: int | None = None,  # <-- новое
+    organization_id: int | None = None,
 ) -> list[Listing]:
     stmt = select(Listing).options(selectinload(Listing.organization))
     if city:
